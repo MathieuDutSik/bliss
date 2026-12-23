@@ -51,6 +51,9 @@ endif(MSVC)
 # Add the shared library
 add_library(bliss SHARED ${BLISS_SOURCE_FILES})
 set_property(TARGET bliss PROPERTY POSITION_INDEPENDENT_CODE 1)
+if(USE_GMP)
+  target_link_libraries(bliss ${GMP_LIBRARIES})
+endif(USE_GMP)
 
 # Add the static library
 add_library(bliss_static STATIC ${BLISS_SOURCE_FILES})
@@ -62,3 +65,17 @@ if(USE_GMP)
   target_link_libraries(bliss-executable ${GMP_LIBRARIES})
 endif(USE_GMP)
 set_target_properties(bliss-executable PROPERTIES OUTPUT_NAME bliss)
+
+# Installation: executable, libraries and headers (as <bliss/graph.hh>, ...)
+include(GNUInstallDirs)
+install(
+  TARGETS bliss bliss_static bliss-executable
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
+install(
+  DIRECTORY src/
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/bliss
+  FILES_MATCHING PATTERN "*.hh" PATTERN "*.h"
+)
